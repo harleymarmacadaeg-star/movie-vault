@@ -1,3 +1,7 @@
+
+document.body.style.overflow = 'auto';
+document.body.style.height = 'auto';
+
 let currentPage = 1;
 let currentSearch = "";
 
@@ -19,9 +23,9 @@ const API_KEY = '381ea060';
 // This function unlocks the scroll whenever the modal is hidden
 function closeModalWindow() {
     modal.classList.add('hidden');
-    document.body.style.overflow = 'auto'; // FIX: Restores scrolling
+    // This is the magic line that brings the scrollbar back
+    document.body.style.overflow = 'auto'; 
 }
-
 async function fetchMovies(query, page = 1) {
     currentSearch = query;
     currentPage = page;
@@ -152,3 +156,4 @@ clearButton.addEventListener('click', () => {
     errorMessage.classList.add('hidden'); 
     searchInput.focus();
 });
+
