@@ -47,14 +47,14 @@
             </div>
         </div>
     </main>
-    <div id="movie-modal" class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center p-4 z-50 hidden">
-    <div class="bg-slate-800 max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl relative custom-scrollbar">
+    <div id="movie-modal" class="fixed inset-0 bg-black/95 flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-slate-800 max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-2xl relative shadow-2xl border border-slate-700">
         
-        <button id="close-modal" class="sticky top-4 float-right mr-4 text-white text-4xl font-light hover:text-indigo-400 z-50 bg-slate-800 rounded-full px-2">
+        <button id="close-modal" class="sticky top-0 float-right mt-4 mr-4 text-white hover:text-indigo-400 text-4xl leading-none z-50 bg-slate-800/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center transition-all">
             &times;
         </button>
         
-        <div id="modal-content" class="flex flex-col md:flex-row">
+        <div id="modal-content" class="flex flex-col md:flex-row min-h-full">
             </div>
     </div>
 </div>
@@ -64,3 +64,4 @@
 </body>
 
 </html>
+
