@@ -1,3 +1,5 @@
+let currentPage = 1;
+let currentSearch = "";
 // 1. SELECTORS
 const searchInput = document.getElementById('search-input');
 const searchButton = document.getElementById('search-button');
@@ -12,25 +14,25 @@ const clearButton = document.getElementById('clear-button');
 const API_KEY = '381ea060'; // Your OMDb key
 
 // 2. FUNCTIONS
-async function fetchMovies(query) {
-    // Show spinner and clear old results
-    loadingSpinner.classList.remove('hidden');
-    movieGrid.innerHTML = ''; 
-    errorMessage.classList.add('hidden');
+async function fetchMovies(query, page = 1) {
+    currentSearch = query;
+    currentPage = page;
+    
+    // If it's a new search, clear the grid. If it's "Load More", don't clear!
+    if (page === 1) movieGrid.innerHTML = ''; 
 
     try {
-        const response = await fetch(`https://www.omdbapi.com/?s=${query}&apikey=${API_KEY}`);
+        const response = await fetch(`https://www.omdbapi.com/?s=${query}&page=${page}&apikey=${API_KEY}`);
         const data = await response.json();
-        
-        loadingSpinner.classList.add('hidden'); // Hide spinner
 
         if (data.Response === "True") {
-            displayMovies(data.Search);
-        } else {
-            errorMessage.classList.remove('hidden');
+            // Use += to ADD movies to the list instead of replacing them
+            displayMovies(data.Search, page > 1);
+            
+            // Show a "Load More" button if there are more results
+            renderLoadMoreButton(data.totalResults);
         }
     } catch (error) {
-        loadingSpinner.classList.add('hidden');
         console.error("Error:", error);
     }
 }
@@ -89,16 +91,22 @@ function renderModal(movie) {
     document.body.style.overflow = 'hidden'; // Freeze background
 }
 
-function displayMovies(movies) {
-    movieGrid.innerHTML = movies.map(movie => `
-        <div onclick="getMovieDetails('${movie.imdbID}')" class="bg-slate-800 rounded-lg overflow-hidden shadow-lg cursor-pointer hover:scale-105 transition duration-300 border border-transparent hover:border-indigo-500">
-            <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/400x600'}" class="w-full h-80 object-cover">
+function displayMovies(movies, isAppending) {
+    const html = movies.map(movie => `
+        <div onclick="getMovieDetails('${movie.imdbID}')" class="bg-slate-800 rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition">
+            <img src="${movie.Poster}" class="w-full h-80 object-cover">
             <div class="p-4">
-                <h3 class="font-bold truncate">${movie.Title}</h3>
+                <h3 class="font-bold truncate text-white">${movie.Title}</h3>
                 <p class="text-slate-400 text-sm">${movie.Year}</p>
             </div>
         </div>
     `).join('');
+
+    if (isAppending) {
+        movieGrid.innerHTML += html; // Add to existing
+    } else {
+        movieGrid.innerHTML = html; // Start fresh
+    }
 }
 
 // 3. EVENT LISTENERS
@@ -129,4 +137,5 @@ clearButton.addEventListener('click', () => {
     searchInput.focus(); // Put the cursor back in the box
 
 });
+
 
