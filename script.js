@@ -1,0 +1,106 @@
+// 1. SELECTORS
+const searchInput = document.getElementById('search-input');
+const searchButton = document.getElementById('search-button');
+const movieGrid = document.getElementById('movie-grid');
+const errorMessage = document.getElementById('error-message');
+const modal = document.getElementById('movie-modal');
+const modalContent = document.getElementById('modal-content');
+const closeModal = document.getElementById('close-modal');
+const loadingSpinner = document.getElementById('loading-spinner');
+const clearButton = document.getElementById('clear-button');
+
+const API_KEY = '381ea060'; // Your OMDb key
+
+// 2. FUNCTIONS
+async function fetchMovies(query) {
+    // Show spinner and clear old results
+    loadingSpinner.classList.remove('hidden');
+    movieGrid.innerHTML = ''; 
+    errorMessage.classList.add('hidden');
+
+    try {
+        const response = await fetch(`https://www.omdbapi.com/?s=${query}&apikey=${API_KEY}`);
+        const data = await response.json();
+        
+        loadingSpinner.classList.add('hidden'); // Hide spinner
+
+        if (data.Response === "True") {
+            displayMovies(data.Search);
+        } else {
+            errorMessage.classList.remove('hidden');
+        }
+    } catch (error) {
+        loadingSpinner.classList.add('hidden');
+        console.error("Error:", error);
+    }
+}
+
+async function getMovieDetails(id) {
+    // Show modal immediately with a loading state
+    modalContent.innerHTML = `<div class="p-20 w-full text-center text-indigo-400 animate-pulse">Loading movie details...</div>`;
+    modal.classList.remove('hidden');
+
+    try {
+        const response = await fetch(`https://www.omdbapi.com/?i=${id}&apikey=${API_KEY}`);
+        const movie = await response.json();
+        renderModal(movie); // This replaces the loading text with actual data
+    } catch (error) {
+        modalContent.innerHTML = `<p class="p-20 text-red-500">Failed to load details.</p>`;
+    }
+}
+
+function renderModal(movie) {
+    modalContent.innerHTML = `
+        <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/400x600'}" class="w-full md:w-1/2 h-full object-cover">
+        <div class="p-8 space-y-4 md:w-1/2 text-white">
+            <h2 class="text-3xl font-bold text-indigo-400">${movie.Title}</h2>
+            <p class="text-slate-300 italic">${movie.Plot}</p>
+            <div class="text-sm space-y-1">
+                <p><strong>Director:</strong> ${movie.Director}</p>
+                <p><strong>Actors:</strong> ${movie.Actors}</p>
+                <p class="text-yellow-500 font-bold mt-2">⭐ Rating: ${movie.imdbRating}</p>
+            </div>
+        </div>
+    `;
+    modal.classList.remove('hidden');
+}
+
+function displayMovies(movies) {
+    movieGrid.innerHTML = movies.map(movie => `
+        <div onclick="getMovieDetails('${movie.imdbID}')" class="bg-slate-800 rounded-lg overflow-hidden shadow-lg cursor-pointer hover:scale-105 transition duration-300 border border-transparent hover:border-indigo-500">
+            <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/400x600'}" class="w-full h-80 object-cover">
+            <div class="p-4">
+                <h3 class="font-bold truncate">${movie.Title}</h3>
+                <p class="text-slate-400 text-sm">${movie.Year}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 3. EVENT LISTENERS
+searchButton.addEventListener('click', () => { if(searchInput.value) fetchMovies(searchInput.value); });
+searchInput.addEventListener('keypress', (e) => { if(e.key === 'Enter' && searchInput.value) fetchMovies(searchInput.value); });
+closeModal.addEventListener('click', () => modal.classList.add('hidden'));
+window.addEventListener('click', (e) => { if(e.target === modal) modal.classList.add('hidden'); });
+
+// Show/Hide Clear button based on input text
+searchInput.addEventListener('input', () => {
+    if (searchInput.value.length > 0) {
+        clearButton.classList.remove('hidden');
+    } else {
+        clearButton.classList.add('hidden');
+    }
+});
+
+// Clear Logic
+clearButton.addEventListener('click', () => {
+    searchInput.value = ''; // Clear text
+    clearButton.classList.add('hidden'); // Hide the X
+    movieGrid.innerHTML = `
+        <div class="text-slate-500 text-center col-span-full py-20">
+            <p class="text-xl">Search for a movie to see results...</p>
+        </div>
+    `; // Reset the grid
+    errorMessage.classList.add('hidden'); // Hide any errors
+    searchInput.focus(); // Put the cursor back in the box
+});
