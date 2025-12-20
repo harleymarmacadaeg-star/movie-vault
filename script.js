@@ -50,20 +50,19 @@ async function getMovieDetails(id) {
 }
 
 function renderModal(movie) {
-    modalContent.innerHTML = `
-        <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/400x600'}" class="w-full md:w-1/2 h-full object-cover">
-        <div class="p-8 space-y-4 md:w-1/2 text-white">
-            <h2 class="text-3xl font-bold text-indigo-400">${movie.Title}</h2>
-            <p class="text-slate-300 italic">${movie.Plot}</p>
-            <div class="text-sm space-y-1">
-                <p><strong>Director:</strong> ${movie.Director}</p>
-                <p><strong>Actors:</strong> ${movie.Actors}</p>
-                <p class="text-yellow-500 font-bold mt-2">⭐ Rating: ${movie.imdbRating}</p>
-            </div>
-        </div>
-    `;
+    // ... existing modalContent.innerHTML code ...
+    
     modal.classList.remove('hidden');
+    // Prevent background scrolling
+    document.body.style.overflow = 'hidden'; 
 }
+
+// Update your close logic
+closeModal.addEventListener('click', () => {
+    modal.classList.add('hidden');
+    // Restore background scrolling
+    document.body.style.overflow = 'auto'; 
+});
 
 function displayMovies(movies) {
     movieGrid.innerHTML = movies.map(movie => `
@@ -103,4 +102,5 @@ clearButton.addEventListener('click', () => {
     `; // Reset the grid
     errorMessage.classList.add('hidden'); // Hide any errors
     searchInput.focus(); // Put the cursor back in the box
+
 });
