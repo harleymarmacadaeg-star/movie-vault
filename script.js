@@ -50,19 +50,44 @@ async function getMovieDetails(id) {
 }
 
 function renderModal(movie) {
-    // ... existing modalContent.innerHTML code ...
-    
-    modal.classList.remove('hidden');
-    // Prevent background scrolling
-    document.body.style.overflow = 'hidden'; 
-}
+    // We check if data exists before injecting
+    if (!movie) return;
 
-// Update your close logic
-closeModal.addEventListener('click', () => {
-    modal.classList.add('hidden');
-    // Restore background scrolling
-    document.body.style.overflow = 'auto'; 
-});
+    modalContent.innerHTML = `
+        <div class="w-full md:w-2/5">
+            <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/400x600'}" 
+                 class="w-full h-full object-cover min-h-[300px]" alt="${movie.Title}">
+        </div>
+
+        <div class="w-full md:w-3/5 p-6 md:p-10 space-y-4 text-white">
+            <h2 class="text-3xl md:text-4xl font-bold text-indigo-400 leading-tight">${movie.Title}</h2>
+            
+            <div class="flex flex-wrap gap-3 text-sm text-slate-400 font-medium">
+                <span class="bg-slate-700 px-2 py-1 rounded">${movie.Year}</span>
+                <span class="bg-slate-700 px-2 py-1 rounded">${movie.Rated}</span>
+                <span class="bg-slate-700 px-2 py-1 rounded">${movie.Runtime}</span>
+            </div>
+
+            <p class="text-slate-300 text-lg leading-relaxed italic border-l-4 border-indigo-500 pl-4">
+                "${movie.Plot}"
+            </p>
+
+            <div class="space-y-3 pt-4 border-t border-slate-700">
+                <p><span class="text-indigo-400 font-semibold">Starring:</span> ${movie.Actors}</p>
+                <p><span class="text-indigo-400 font-semibold">Director:</span> ${movie.Director}</p>
+                <p><span class="text-indigo-400 font-semibold">Genre:</span> ${movie.Genre}</p>
+                <div class="flex items-center gap-2 mt-4">
+                    <span class="text-yellow-500 text-2xl">★</span>
+                    <span class="text-2xl font-bold">${movie.imdbRating}</span>
+                    <span class="text-slate-500 text-sm">/ 10 (IMDb)</span>
+                </div>
+            </div>
+        </div>
+    `;
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden'; // Freeze background
+}
 
 function displayMovies(movies) {
     movieGrid.innerHTML = movies.map(movie => `
@@ -104,3 +129,4 @@ clearButton.addEventListener('click', () => {
     searchInput.focus(); // Put the cursor back in the box
 
 });
+
