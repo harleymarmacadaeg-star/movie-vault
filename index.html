@@ -6,7 +6,6 @@
     <title>Movie Vault | Search Your Favorites</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Custom scrollbar for a more professional look on PC */
         .custom-scrollbar::-webkit-scrollbar { width: 8px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 10px; }
@@ -42,8 +41,18 @@
         <p id="error-message" class="text-red-400 mt-4 hidden">Movie not found. Try again!</p>
     </div>
 
-   
-
+    <main class="container mx-auto px-6 pb-20">
+        <div id="movie-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 p-6">
+            <div class="text-slate-500 text-center col-span-full py-20">
+                <p class="text-xl">Search for a movie to see results...</p>
+            </div>
+        </div>
+        
+        <div id="loading-spinner" class="hidden flex flex-col items-center py-10">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-indigo-500 border-r-transparent"></div>
+            <p class="mt-4 text-slate-400">Fetching movies...</p>
+        </div>
+    </main>
     <div id="movie-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden pointer-events-auto">
         <div class="bg-slate-800 max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-2xl relative shadow-2xl border border-slate-700 custom-scrollbar">
             
@@ -59,4 +68,3 @@
     <script src="script.js"></script>
 </body>
 </html>
-
